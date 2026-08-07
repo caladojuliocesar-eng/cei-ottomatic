@@ -27,24 +27,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const unsubscribe = onAuthChange(async (firebaseUser) => {
-      try {
-        setUser(firebaseUser);
-        if (firebaseUser) {
-          const p = await resolveUserProfile(firebaseUser);
-          setProfile(p);
-        } else {
+    let unsubscribe = () => {};
+    try {
+      unsubscribe = onAuthChange(async (firebaseUser) => {
+        try {
+          setUser(firebaseUser);
+          if (firebaseUser) {
+            const p = await resolveUserProfile(firebaseUser);
+            setProfile(p);
+          } else {
+            setProfile(null);
+          }
+        } catch (error) {
+          console.error("Auth context error:", error);
           setProfile(null);
+        } finally {
+          setLoading(false);
         }
-      } catch (error) {
-        console.error("Auth context error:", error);
-        setProfile(null);
-      } finally {
-        setLoading(false);
-      }
-    });
+      });
+    } catch (e) {
+      console.warn("Auth Context listener skipped (Firebase not active):", e);
+      setLoading(false);
+    }
 
-    return () => unsubscribe();
+    return () => {
+      try {
+        unsubscribe();
+      } catch (e) {}
+    };
   }, []);
 
   const logout = async () => {

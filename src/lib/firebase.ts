@@ -26,7 +26,16 @@ let storage: FirebaseStorage | undefined;
 
 function getFirebaseApp(): FirebaseApp {
   if (!app) {
-    app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    const hasApiKey = Boolean(process.env.NEXT_PUBLIC_FIREBASE_API_KEY && process.env.NEXT_PUBLIC_FIREBASE_API_KEY !== "your_api_key");
+    const safeConfig = hasApiKey ? firebaseConfig : {
+      apiKey: "AIzaSyDummyKeyForVercelPreviewBuildOnly000",
+      authDomain: "cei-ottomatic.firebaseapp.com",
+      projectId: "cei-ottomatic",
+      storageBucket: "cei-ottomatic.appspot.com",
+      messagingSenderId: "123456789000",
+      appId: "1:123456789000:web:123456789000"
+    };
+    app = !getApps().length ? initializeApp(safeConfig) : getApp();
   }
   return app;
 }
