@@ -1,0 +1,103 @@
+"use client";
+
+import { useAuth } from "@/contexts/AuthContext";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import BottomNav from "@/components/BottomNav";
+
+export default function ParentLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const { profile, loading, logout } = useAuth();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!loading && (!profile || profile.role !== "pai")) {
+      router.replace("/");
+    }
+  }, [profile, loading, router]);
+
+  if (loading || !profile) {
+    return (
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          minHeight: "100dvh",
+        }}
+      >
+        <div className="spinner" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-shell" style={{ display: "flex", flexDirection: "column", minHeight: "100dvh", background: "#F8FAFC" }}>
+      {/* Header */}
+      <header
+        className="app-header"
+        style={{
+          background: "linear-gradient(135deg, #0284C7, #003B96)",
+          padding: "12px 16px"
+        }}
+      >
+        <div
+          className="container"
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 8,
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <img 
+                src="/images/unas-logo.svg" 
+                alt="Logo UNAS" 
+                style={{ height: 34, width: "auto", background: "white", borderRadius: 8, padding: 3 }}
+              />
+              <div>
+                <h1 style={{ fontSize: 15, color: "white", margin: 0, fontWeight: 800, lineHeight: 1.1 }}>
+                  UNAS Heliópolis
+                </h1>
+                <span style={{ fontSize: 10, color: "#FDB813", fontWeight: 700, letterSpacing: "0.02em" }}>
+                  AGENDA DIGITAL
+                </span>
+              </div>
+            </div>
+            
+            <button 
+              onClick={() => logout().then(() => router.push("/"))}
+              style={{
+                background: "rgba(255,255,255,0.2)",
+                border: "none",
+                color: "white",
+                padding: "4px 12px",
+                borderRadius: "20px",
+                fontSize: "12px",
+                fontWeight: 600,
+                cursor: "pointer"
+              }}
+            >
+              Sair
+            </button>
+          </div>
+          
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.1)", paddingTop: 4 }}>
+            <p style={{ fontSize: 13, color: "white", margin: 0, opacity: 0.9 }}>
+              Olá, {profile.nome.split(" ")[0]}! 👋
+            </p>
+          </div>
+        </div>
+      </header>
+
+      {/* Content */}
+      <main style={{ padding: "16px 16px 100px", flex: 1 }}>{children}</main>
+
+      <BottomNav role="pai" />
+    </div>
+  );
+}
