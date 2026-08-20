@@ -3,13 +3,13 @@ import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 
 export const metadata: Metadata = {
-  title: "UNAS Heliópolis — Agenda Digital",
-  description: "Agenda digital escolar para pais, professores e comunidade UNAS",
+  title: "CEI OTTO — Agenda Digital & Gestão Pedagógica para Creches",
+  description: "Agenda digital escolar para pais, professores e gestão de CEIs Conveniados",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "Agenda UNAS",
+    title: "CEI OTTO",
   },
 };
 
